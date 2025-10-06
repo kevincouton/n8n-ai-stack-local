@@ -1,0 +1,62 @@
+# Caddyfile for n8n AI Starter Kit with .local domains
+# Automatic HTTPS with self-signed certificates for local development
+
+# Global options (must be first)
+{
+    # Use local CA for self-signed certificates
+    local_certs
+    
+    # Disable admin API for security
+    admin off
+    
+    # Configure HTTP and HTTPS ports
+    http_port 80
+    https_port 443
+    
+    # Enable debug logging (optional)
+    # debug
+}
+
+# n8n workflow automation
+n8n.local {
+    reverse_proxy n8n:5678
+    
+    # Enable CORS for API access
+    @api path /api/* /webhook/* /webhook-test/* /webhook-waiting/*
+    header @api Access-Control-Allow-Origin *
+    header @api Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+    header @api Access-Control-Allow-Headers "Content-Type, Authorization"
+    
+    # Handle preflight requests
+    @options method OPTIONS
+    respond @options "" 204
+}
+
+# Ollama LLM API
+ollama.local {
+    reverse_proxy ollama:11434
+    
+    # Enable CORS for API access
+    header Access-Control-Allow-Origin *
+    header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+    header Access-Control-Allow-Headers "Content-Type, Authorization"
+    
+    # Handle preflight requests
+    @options method OPTIONS
+    respond @options "" 204
+}
+
+# Qdrant vector database
+qdrant.local {
+    reverse_proxy qdrant:6333
+    
+    # Enable CORS for API access
+    header Access-Control-Allow-Origin *
+    header Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+    header Access-Control-Allow-Headers "Content-Type, Authorization"
+    
+    # Handle preflight requests
+    @options method OPTIONS
+    respond @options "" 204
+}
+

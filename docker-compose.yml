@@ -3,6 +3,8 @@ volumes:
   postgres_storage:
   ollama_storage:
   qdrant_storage:
+  caddy_data:
+  caddy_config:
 
 networks:
   demo:
@@ -29,8 +31,6 @@ x-ollama: &service-ollama
   container_name: ollama
   networks: ['demo']
   restart: unless-stopped
-  ports:
-    - 11434:11434
   volumes:
     - ollama_storage:/root/.ollama
 
@@ -48,6 +48,23 @@ x-init-ollama: &init-ollama
     - "sleep 3; ollama pull llama3.2"
 
 services:
+  caddy:
+    image: caddy:2-alpine
+    hostname: caddy
+    container_name: caddy
+    networks: ['demo']
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+      - "8443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - n8n
+      - qdrant
+
   postgres:
     image: postgres:16-alpine
     hostname: postgres
@@ -84,8 +101,6 @@ services:
     hostname: n8n
     container_name: n8n
     restart: unless-stopped
-    ports:
-      - 5678:5678
     volumes:
       - n8n_storage:/home/node/.n8n
       - ./n8n/demo-data:/demo-data
@@ -102,8 +117,6 @@ services:
     container_name: qdrant
     networks: ['demo']
     restart: unless-stopped
-    ports:
-      - 6333:6333
     volumes:
       - qdrant_storage:/qdrant/storage
 
